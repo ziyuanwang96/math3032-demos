@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Series solutions · MATH 3032</title>
+<style>
+:root{--font-size-base:18px;--foreground:#102e43;--background:#fff;--border:#c8d6df;--viz-series-1:#007d81;--viz-series-2:#b75311;--popover:#123044;--popover-foreground:#fff}
+*{box-sizing:border-box}
+body{color:var(--foreground);background:#fff;font:clamp(16px,1.31vw,22px)/1.4 system-ui,-apple-system,sans-serif;margin:0;-webkit-text-size-adjust:100%}
+#ode-convergence{margin:auto;width:100%;max-width:1760px;display:grid;grid-template-columns:minmax(310px,29%) minmax(0,1fr);gap:clamp(18px,2.5vw,46px);padding:clamp(16px,2.5vw,46px);padding-bottom:max(18px,env(safe-area-inset-bottom))}
+header{grid-column:1/-1;display:flex;align-items:center;gap:1em;flex-wrap:wrap;border-bottom:2px solid #112f45;padding-bottom:.7em}
+.course{font-weight:750;letter-spacing:.09em;color:#006d70;font-size:.91em}
+h1{font:normal clamp(26px,3.2vw,52px)/1.1 Georgia,serif;margin:0}
+section{min-width:0}
+#settings{display:flex;flex-direction:column;gap:1.1em}
+#results{align-self:start}
+#output{margin-top:0}
+.form-label{display:block;min-width:0;font-weight:600}
+input,select,button{font:inherit;color:inherit;min-width:0}
+input:not([type=range]),select,button{border-radius:9px;background:#fff;border:1px solid #97aebd;padding:8px 10px;min-height:46px}
+input:not([type=range]),select{display:block;width:100%;margin-top:6px;font-size:1em;font-weight:400}
+#eq{font-family:ui-monospace,Menlo,monospace;letter-spacing:-.035em;font-size:max(16px,.95em)}
+button,select,input[type=range]{cursor:pointer;touch-action:manipulation}
+button{font-weight:600}
+button:disabled{opacity:.42}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #068680;outline-offset:3px}
+.btn-primary,#slider button{background:#006d70;color:white;border-color:#006d70}
+.viz-controls{display:grid;grid-template-columns:1fr 1fr;gap:1em}
+#rad-block{display:flex;flex-direction:column;gap:4px;background:#e8f5f2;padding:.9em 1em;border-radius:9px;margin-top:.7em}
+#radius{font-size:1.05em;white-space:pre-line;color:#075d60}
+.text-muted,#detail{color:#415c6f;font-size:.94em}
+#fh-key{display:flex;flex-wrap:wrap;column-gap:1.4em;margin-left:4%;align-items:center}
+#fh-key button{min-height:44px}
+#slider{display:grid;grid-template-columns:4em 48px minmax(60px,1fr) 48px;align-items:center;gap:.7em;margin-top:.65em}
+#slider label{font:normal 1.34em Georgia,serif;white-space:nowrap}
+#slider button{font-size:26px;padding:0;min-height:48px}
+input[type=range]{width:100%;height:46px;accent-color:#007d81;margin:0}
+.tabular-nums{font-variant-numeric:tabular-nums}
+#detail{margin-top:.55em;text-align:center;overflow-wrap:anywhere}
+#err{color:#a33516}
+.tooltip{padding:10px 14px;border-radius:9px;box-shadow:0 4px 14px #102e4320}
+noscript{display:block;padding:20px;font-size:20px}
+@media(max-width:939px){
+ #ode-convergence{grid-template-columns:minmax(0,1fr);gap:14px}
+ #settings{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+ #output,#err{grid-column:1/-1}
+ #ode-convergence #settings #output{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:end;gap:14px}
+ #rad-block{margin:0;align-self:end;padding:.65em .8em}
+}
+@media(max-width:640px){
+ #settings,#ode-convergence #settings #output{grid-template-columns:minmax(0,1fr);gap:10px}
+ header{gap:6px}
+ .course{width:100%;font-size:13px}
+ #slider{grid-template-columns:3.5em 44px minmax(45px,1fr) 44px;gap:6px}
+ #slider label{font-size:1.15em}
+ #fh-key{column-gap:12px;margin:0}
+}
+@media(min-width:940px) and (max-height:720px){
+ #ode-convergence{padding:14px 24px;gap:14px 24px}
+ #settings{gap:.7em}
+}
+</style>
+</head>
+<body>
+<noscript>Open this file in a browser or an HTML viewer with JavaScript enabled to use the demo.</noscript>
+<div id="ode-convergence">
+  <header><div class="course">MATH 3032</div><h1>Series solutions about <i>x</i> = 0</h1></header>
+  <section id="settings">
+  <label class="form-label">Lecture examples
+    <select id="examples" class="form-select">
+      <option value="y''-xy=0">1 · Airy equation</option>
+      <option value="xy''-x^2y=0">1 · Example · xy″ − x²y = 0</option>
+      <option value="(x^2+1)y''+xy'-y=0" selected>1 · You try · (x² + 1)y″ + xy′ − y = 0</option>
+      <option value="y''-2xy'+y=0">1 · Practice · y″ − 2xy′ + y = 0</option>
+      <option value="(1+x^2)y''+y=0">1 · (1 + x²)y″ + y = 0</option>
+      <option value="3xy''+y'-y=0">2 · Example · 3xy″ + y′ − y = 0</option>
+      <option value="2xy''+(1+x)y'+y=0">2 · You try · 2xy″ + (1 + x)y′ + y = 0</option>
+      <option value="xy''+(x-6)y'-3y=0">2 · Practice · xy″ + (x − 6)y′ − 3y = 0</option>
+      <option value="x(x-1)y''+3y'-2y=0">2 · Practice · x(x − 1)y″ + 3y′ − 2y = 0</option>
+      <option value="xy''+y=0">2 · xy″ + y = 0</option>
+      <option value="">Custom equation</option>
+    </select>
+  </label>
+  <form id="solve">
+    <label class="form-label">Second-order ODE
+      <input class="form-control" spellcheck="false" id="eq" autocapitalize="none" autocorrect="off" maxlength="160" value="(x^2+1)y''+xy'-y=0">
+    </label>
+    <button class="btn btn-primary" type="submit">Plot</button>
+  </form>
+  <div id="err" role="alert" class="text-destructive" hidden></div>
+  <div id="output">
+    <div class="viz-controls" id="ordinary">
+      <label class="form-label">c₀ = y(0)<input id="c0" type="number" step="any" class="form-control" value="1"></label>
+      <label class="form-label">c₁ = y′(0)<input id="c1" type="number" step="any" class="form-control" value="0"></label>
+    </div>
+    <label class="form-label" id="singular" hidden>Indicial root r · c₀ = 1<select id="roots" class="form-select"></select></label>
+    <div class="viz-row" id="rad-block">
+      <strong id="radius" aria-live="polite"></strong>
+      <span class="text-small text-muted" id="radius-note"></span>
+    </div>
+    </div>
+  </section>
+  <section id="results">
+    <div class="viz-row" id="fh-key"></div>
+    <div id="fh-plot">
+      <svg class="fh-chart" role="img" aria-label="Truncated series and reference solution of the selected differential equation"></svg>
+      <div class="tooltip tabular-nums" role="tooltip" hidden></div>
+    </div>
+    <div id="slider"><label for="index"><i>N</i> = <span class="tabular-nums" id="idx">3</span></label>
+      <button type="button" id="less" aria-label="Decrease truncation index">−</button>
+      <input type="range" min="0" max="36" value="3" class="form-range" id="index">
+      <button type="button" id="more" aria-label="Increase truncation index">+</button>
+    </div>
+    <div id="detail" class="tabular-nums" aria-live="polite"></div>
+  </section>
+</div>
+<style>
+#ode-convergence #output {display:grid;gap:calc(var(--font-size-base)*.6);grid-template-columns:minmax(0,1fr)}
+#ode-convergence [hidden] {display:none!important}
+#ode-convergence #solve {display:grid;align-items:end;grid-template-columns:minmax(0,1fr) auto;gap:calc(var(--font-size-base)*.65)}
+#ode-convergence #fh-plot{position:relative;min-width:0}
+#ode-convergence .fh-chart{display:block;width:100%;touch-action:pan-y}
+#ode-convergence .fh-chart text{font-size:clamp(14px,1.35vw,20px);fill:var(--foreground)}
+#ode-convergence #fh-key button{display:inline-flex;align-items:center;gap:6px;background:transparent;border:0;padding:0;font:inherit;color:var(--foreground)}
+#ode-convergence #fh-key button[aria-pressed=false]{opacity:.5;text-decoration:line-through}
+#ode-convergence #fh-key span{width:22px}
+#ode-convergence .tooltip{position:absolute;pointer-events:none;background:var(--popover);color:var(--popover-foreground);white-space:nowrap}
+#ode-convergence .tooltip:not([hidden]){display:block;visibility:visible;opacity:1}
+@media(pointer:coarse){#ode-convergence #fh-key button{min-height:44px}}
+</style>
+
+<script>
+(()=>{
+const root=document.getElementById('ode-convergence'),el=s=>root.querySelector(s);
+const example=el('#examples'),eq=el('#eq'),n=el('#index'),sel=el('#roots'),c0=el('#c0'),c1=el('#c1'),err=el('#err'),output=el('#output');
+const plot=el('#fh-plot'),tip=el('.tooltip'),svg=el('.fh-chart');
+const series=[{name:'Partial sum',color:'var(--viz-series-1)',style:'solid',width:4},
+ {name:'Reference',color:'var(--foreground)',dash:'6 5',style:'dashed',width:2.3}];
+const fail=s=>{throw Error(s)},sum=(p,q)=>Array.from({length:Math.max(p.length,q.length)},(_,i)=>(p[i]??0)+(q[i]??0));
+function mul(p,q){
+ if(p.length+q.length>24)fail('Use polynomial coefficients of degree at most 22.');
+ let z=Array(p.length+q.length-1).fill(0);
+ p.forEach((a,i)=>q.forEach((b,j)=>z[i+j]+=a*b));return z;
+}
+function parse(input){
+ let s=input.toLowerCase().replace(/\s/g,'').replace(/[−–]/g,'-').replace(/[″“”"]/g,"''").replace(/[′‘’]/g,"'").replace(/²/g,'^2').replace(/³/g,'^3').replace(/[·×]/g,'*').replace(/=0$/,'');
+ const invalid=()=>fail("Use polynomial coefficients in x, for example (1+x^2)y''+xy'-y=0.");
+ let i=0;
+ function factor(){
+   let p;
+   if(s[i]==='('){i++;p=poly();if(s[i++]!==')')invalid()}
+   else if(s[i]==='x'){i++;p=[0,1]}
+   else{const m=s.slice(i).match(/^(?:\d+\.?\d*|\.\d+)/);if(!m)invalid();p=[+m[0]];i+=m[0].length}
+   if(s[i]==='^'){
+     const m=s.slice(++i).match(/^\d+/);if(!m||+m[0]>20)invalid();i+=m[0].length;
+     let q=[1];for(let j=0;j<+m[0];j++)q=mul(q,p);p=q;
+   }
+   return p;
+ }
+ function term(outer){
+   let p=[1];if(s[i]==='-'||s[i]==='+')p=[s[i++]==='-'?-1:1];
+   if(outer&&s[i]==='y')return p;
+   p=mul(p,factor());
+   while(i<s.length&&'x(*'.includes(s[i])){
+     if(s[i]==='*'){i++;if(outer&&s[i]==='y')break}
+     p=mul(p,factor());
+   }return p;
+ }
+ function poly(){let p=term(false);while(s[i]==='+'||s[i]==='-')p=sum(p,term(false));return p}
+ let a=[[0],[0],[0]];
+ while(i<s.length){
+   if(i&&s[i]!=='+'&&s[i]!=='-')invalid();
+   let p=term(true);if(s[i++]!=='y')invalid();
+   let d=0;while(s[i]==="'"){d++;i++}if(d>2)invalid();
+   a[2-d]=sum(a[2-d],p);
+ }
+ if(!a[0].some(v=>v!==0)||a.flat().some(v=>!Number.isFinite(v)))fail('Enter a nonzero polynomial coefficient for y″.');
+ while(a.every(p=>!p[0]))a=a.map(p=>p.length>1?p.slice(1):[0]);
+ return a;
+}
+const fmt=v=>v===0?'0':Number(v.toPrecision(5)).toString();
+const horner=(a,x,k=a.length-1)=>{let v=0;for(let j=k;j>=0;j--)v=v*x+a[j];return v};
+function solve(a,b,c,u,v){
+ const ord=a[0]!==0, m=a.findIndex(z=>z!==0);
+ if(m>2||m===2&&b[0]!==0)fail('Zero is an irregular singular point. Choose an ordinary or regular singular point.');
+ const A=a.slice(m),B=[0,...b].slice(m),C=[0,0,...c].slice(m);
+ const F=(j,z)=>(A[j]??0)*z*(z-1)+(B[j]??0)*z+(C[j]??0);
+ const p=(B[0]||0)/A[0]-1,q=(C[0]||0)/A[0],disc=p*p-4*q;
+ if(disc<0)fail('This equation has complex indicial roots. The plot supports real roots.');
+ const roots=ord?[0]:[...new Set([(-p+Math.sqrt(disc))/2,(-p-Math.sqrt(disc))/2])];
+ const branches=roots.map(r=>{
+   const h=ord?[u,v]:[1];let free=false;
+   for(let k=h.length;k<=160;k++){
+     let val=0,mag=0;
+     for(let j=1;j<=k&&j<Math.max(A.length,B.length,C.length);j++){
+       let part=h[k-j]*F(j,k-j+r);val+=part;mag+=Math.abs(part);
+     }
+     const d=F(0,k+r);
+     if(!ord&&Math.abs(k+r-roots[0])<1e-10){
+       if(Math.abs(val)>1e-10*mag)return {r,log:true};
+       h.push(0);free=true;
+     }else h.push(-val/d);
+   }
+   return {r,h,free};
+ });
+ return {ord,branches};
+}
+function rk(a,b,c,u,v,end,count,split){
+ let x=0,y=u,z=v,dt=end/(count*split),out=[u];
+ function acc(t,w,d){
+   const den=horner(a,t);
+   if(den*a[0]<=0)fail('The interval crosses a singularity. Use a smaller interval.');
+   return -(horner(b,t)*d+horner(c,t)*w)/den;
+ }
+ for(let j=0;j<count;j++){
+   for(let k=0;k<split;k++){
+     let l=dt/2,f=acc(x,y,z),g=acc(x+l,y+l*z,z+l*f),h=acc(x+l,y+l*(z+l*f),z+l*g),i=acc(x+dt,y+dt*(z+l*g),z+dt*h);
+     y+=dt*(z+dt*(f+g+h)/6);z+=dt*(f+2*g+2*h+i)/6;x+=dt;
+   }
+   out.push(y);
+ }
+ return out;
+}
+let X,Y,inv,lines,guide,dots,values,active=null,samples,left,right,low,high,pad,model,coeff,r,reference,ord,radius;
+function convergence(a,b,c,u,v,r){
+ const scale=a.find(z=>z!==0);
+ const matches=(arr,want)=>Array.from({length:Math.max(arr.length,want.length)},(_,i)=>(arr[i]??0)===scale*(want[i]??0)).every(Boolean);
+ const quadratic=matches(a,[1,0,1]);
+ const radical=quadratic&&matches(b,[0,1])&&matches(c,[-1]);
+ const pole=matches(a,[0,1,-1])&&matches(b,[-3])&&matches(c,[2]);
+ let R=null,exact=null;
+ if(a[0]!==0&&u===0&&v===0)R=Infinity;
+ else if(a.filter(z=>z!==0).length===1)R=Infinity;
+ else if(radical)R=u===0?Infinity:1;
+ else if(quadratic&&matches(b,[0])&&matches(c,[1]))R=1;
+ else if(pole)R=r===4?1:Infinity;
+ if(radical)exact=x=>u*Math.sqrt(1+x*x)+v*x;
+ if(pole)exact=r===4?x=>x**4/(1-x)**2:x=>1+2*x/3+x*x/3;
+ return {R,exact,pole};
+}
+const extent=a=>[Math.min(...a),Math.max(...a)];
+const ev=(x,k)=>Math.pow(x,r)*horner(coeff,x,k);
+function displayError(e){el('#results').hidden=true;output.hidden=true;err.hidden=false;err.textContent=e.message}
+function run(reset=true){
+ try{
+   const [a,b,c]=parse(eq.value),u=+c0.value,v=+c1.value;
+   model=solve(a,b,c,u,v);ord=model.ord;
+   if(ord&&(!c0.value||!c1.value||![u,v].every(Number.isFinite)))fail('Set both initial values.');
+   if(reset){
+     sel.replaceChildren();
+     model.branches.forEach(({r,log,free},i)=>{
+       const op=document.createElement('option');op.value=i;op.disabled=!!log;
+       op.textContent='r = '+fmt(r)+(log?' · logarithmic solution':free?' · free coefficient set to 0':'');sel.append(op);
+     });
+     sel.value='0';
+   }
+   ({r,h:coeff}=model.branches[+sel.value||0]);
+   const {R,exact,pole}=convergence(a,b,c,u,v,r);
+   radius=R;
+   el('#radius').textContent=R===null?'Radius of convergence undetermined':'Radius of convergence'+String.fromCharCode(10)+'R = '+(R===Infinity?'∞':fmt(R));
+   el('#radius-note').textContent=ord?'':'Power series factor after removing xʳ';
+   svg.setAttribute('aria-label','Partial sum and reference curve. '+el('#radius').textContent);
+   el('#ordinary').hidden=!ord;el('#singular').hidden=ord;
+   let span=pole?(r===4?.9:1.25):ord&&R===1?1.18:([2.5,2.5,1.18,1.65,1.18,3,3,3,1.25,3][example.selectedIndex]||2);
+   let ok=false;
+   for(let attempt=0;attempt<13;attempt++,span*=.65){
+     left=ord?-span:r<0?.04*span:0;right=span;
+     samples=Array.from({length:801},(_,j)=>ord?span*(j-400)/400:left+(right-left)*j/800);
+     try{
+       function ref(k){return exact?samples.map(exact):ord?rk(a,b,c,u,v,-span,400,k).reverse().concat(rk(a,b,c,u,v,span,400,k).slice(1)):samples.map(x=>ev(x,k))}
+       reference=ref(ord?4:160);
+       const other=ref(ord?2:120);
+       if(reference.every((y,j)=>Number.isFinite(y)&&Math.abs(y-other[j])<1e-7*(1+Math.abs(y))&&Number.isFinite(ev(samples[j],36)))){ok=true;break}
+     }catch(e){if(!e.message.includes('singularity'))throw e}
+   }
+   if(!ok)fail('No stable reference curve was found near zero for this input.');
+   el('#results').hidden=false;err.hidden=true;output.hidden=false;
+   const name=exact?'Exact solution':ord?'Numerical solution':'Series at N = 160';
+   series[1].name=name;
+   el('#fh-key').lastElementChild.lastChild.textContent=name;
+   refresh();
+ }catch(e){displayError(e)}
+}
+function refresh(){
+ const k=+n.value;
+ values=[samples.map(x=>ev(x,k)),reference];
+ [low,high]=extent([0,...values.flat()]);pad=(high-low||1)*.08;
+ el('#idx').textContent=k;
+ el('#less').disabled=k===0;el('#more').disabled=k===+n.max;
+ const error=Math.max(...reference.map((y,i)=>Math.abs(y-values[0][i])));
+ el('#detail').textContent='c'+String(k).split('').map(d=>'₀₁₂₃₄₅₆₇₈₉'[+d]).join('')+' = '+fmt(coeff[k])+'   ·   Max. sampled difference '+fmt(error);
+ layout();
+}
+function node(tag,attr={},parent=svg,str){
+  const a=document.createElementNS('http://www.w3.org/2000/svg',tag);
+  for(const [k,v] of Object.entries(attr))a.setAttribute(k,v);
+  if(str!==undefined)a.textContent=str;
+  parent.append(a);return a;
+}
+series.forEach((s,i)=>{
+  s.on=true;
+  const button=document.createElement('button'),swatch=document.createElement('span');
+  button.type='button';button.className='cursor-interaction';button.setAttribute('aria-pressed','true');
+  swatch.style.borderTop=s.width+'px '+s.style+' '+s.color;
+  button.append(swatch,s.name);el('#fh-key').append(button);
+  button.onclick=()=>{s.on=!s.on;button.setAttribute('aria-pressed',String(s.on));lines[i].setAttribute('display',s.on?'inline':'none');hover(active)};
+});
+function hover(px){
+  active=px;const hide=px===null||!series.some(s=>s.on);
+  guide.style.display=hide?'none':'';tip.hidden=hide;if(hide)return;
+  let x=inv(px),a=Math.max(0,Math.min(800,(x-left)/(right-left)*800)),j=Math.min(799,Math.floor(a));
+  guide.setAttribute('transform','translate('+px+' 0)');
+  tip.replaceChildren();
+  function row(str){const r=document.createElement('div');r.textContent=str;tip.append(r)}
+  row('x = '+fmt(x));
+  series.forEach((s,i)=>{
+    dots[i].style.display=s.on?'':'none';if(!s.on)return;
+    const v=values[i],y=v[j]+(a-j)*(v[j+1]-v[j]);
+    dots[i].setAttribute('cy',Y(y));row(s.name+'  '+fmt(y));
+  });
+  tip.style.top='8px';tip.style.left=Math.max(0,Math.min(plot.clientWidth-tip.offsetWidth,px+tip.offsetWidth+14>plot.clientWidth?px-tip.offsetWidth-10:px+10))+'px';
+}
+function layout(){
+  const w=plot.clientWidth;if(!w||!values||output.hidden)return;
+  const finite=Number.isFinite(radius);
+  const H=w<460?300:Math.round(Math.max(280,Math.min(730,window.innerHeight*(window.innerWidth>=940 ? .59 : .39)))),L=w<460?56:75,R=w-10,T=finite?34:12,B=H-54;
+  svg.replaceChildren();svg.setAttribute('viewBox','0 0 '+w+' '+H);
+  const scale=(a,b,c,d)=>v=>c+(v-a)*(d-c)/(b-a);
+  const xMax=finite?Math.max(right,radius*1.05):right;
+  X=scale(left,xMax,L+5,R-5);inv=scale(L+5,R-5,left,xMax);
+  Y=scale(low-pad,high+pad,B-4,T+4);
+  node('rect',{x:L,y:T,width:R-L,height:B-T,fill:'none',stroke:'var(--border)','data-chart-frame':''});
+  const label=(x,y,str,attr={})=>node('text',{x,y,'text-anchor':'middle',...attr},svg,str);
+  if(finite){
+    for(const edge of (ord?[-radius,radius]:[radius])){
+      const from=edge<0?X(left):X(edge),to=edge<0?X(edge):X(xMax);
+      node('rect',{x:from,y:T,width:to-from,height:B-T,fill:'var(--viz-series-2)',opacity:.11});
+      node('line',{'data-radius':edge,x1:X(edge),x2:X(edge),y1:T,y2:B,stroke:'var(--viz-series-2)','stroke-width':1.6,'stroke-dasharray':'4 4'});
+      label(X(edge),T-10,(edge<0?'−R = −':'R = ')+fmt(radius),{'text-anchor':edge<0?'start':'end'});
+    }
+  }
+  function ticks(a,b,k){
+    const step=(b-a)/k,unit=10**Math.floor(Math.log10(step));
+    const inc=unit*([1,2,2.5,5,10].find(f=>f*unit>=step*.82)||10);
+    const out=[];
+    for(let j=Math.ceil(a/inc-1e-9);j<=Math.floor(b/inc+1e-9)&&out.length<20;j++)out.push(+(j*inc).toPrecision(10));
+    return out;
+  }
+  for(const y of ticks(low-pad,high+pad,5)){
+    node('line',{x1:L,x2:R,y1:Y(y),y2:Y(y),stroke:y?'var(--border)':'var(--foreground)',opacity:y?.65:.45});
+    label(L-8,Y(y)+4,fmt(y),{'text-anchor':'end'});
+  }
+  for(const x of ticks(left,xMax,w<420?3:6)){
+    label(X(x),B+22,fmt(x),{'text-anchor':x===left?'start':x===xMax?'end':'middle'});
+  }
+  label((L+R)/2,H-6,'x',{class:'axis-title','data-axis':'x'});
+  label(0,0,'y(x)',{class:'axis-title','data-axis':'y',transform:'translate(14 '+((T+B)/2)+') rotate(-90)'});
+  const labels=Array.from(svg.querySelectorAll('text'));
+  const boxes=labels.map(a=>a.getBoundingClientRect());
+  boxes.forEach((a,i)=>{if(!labels[i].hasAttribute('data-axis')&&boxes.some((b,j)=>j!==i&&a.left<b.right+4&&b.left<a.right+4&&a.top<b.bottom+4&&b.top<a.bottom+4))labels[i].style.visibility='hidden'});
+  lines=series.map(s=>node('path',{fill:'none',stroke:s.color,'stroke-width':s.width,'stroke-dasharray':s.dash||'none','stroke-linecap':'round','stroke-linejoin':'round',display:s.on?'inline':'none'}));
+  guide=node('g',{'data-chart-hover-guide':'','pointer-events':'none'});
+  node('line',{y1:T,y2:B,stroke:'var(--foreground)',opacity:.4},guide);
+  dots=series.map(s=>node('circle',{r:4,fill:s.color,stroke:'var(--background)','data-chart-hover-marker':''},guide));
+  const hit=node('rect',{x:X(left),y:T,width:X(right)-X(left),height:B-T,fill:'transparent','data-chart-hit':'','data-chart-hover-overlay':'cross-series'});
+  const follow=e=>{const r=svg.getBoundingClientRect();hover(Math.max(X(left),Math.min(X(right),(e.clientX-r.left)*w/r.width)))};
+  hit.onpointermove=e=>{if(e.pointerType!=='touch')follow(e)};
+  hit.onpointerdown=follow;hit.onpointerleave=e=>{if(e.pointerType!=='touch')hover(null)};
+  active=null;draw(values);
+}
+function draw(arr){
+  values=arr;
+  const line=a=>a.map((v,j)=>(j?'L':'M')+X(samples[j])+','+Y(v)).join('');
+  arr.forEach((v,i)=>lines[i].setAttribute('d',line(v)));hover(active);
+}
+example.onchange=()=>{
+ if(!example.value){eq.focus();eq.select();return}
+ eq.value=example.value;c0.value='1';c1.value='0';n.value='3';run();
+};
+eq.oninput=()=>{example.value='';err.hidden=true;el('#results').hidden=true;output.hidden=true};
+el('#solve').onsubmit=e=>{e.preventDefault();run()};
+sel.onchange=()=>run(false);
+c0.onchange=c1.onchange=()=>{if(!c0.value)c0.value='0';if(!c1.value)c1.value='0';run(false)};
+n.oninput=refresh;
+function advance(d){
+ if(output.hidden)return;
+ n.value=String(Math.min(+n.max,Math.max(+n.min,+n.value+d)));refresh();
+}
+el('#less').onclick=()=>advance(-1);
+el('#more').onclick=()=>advance(1);
+plot.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch'&&guide)hover(null)});
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.metaKey||e.ctrlKey||e.target.matches('input,select,textarea'))return;
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();advance(e.key==='ArrowLeft'?-1:1)}
+});
+window.addEventListener('resize',layout);
+
+run();new ResizeObserver(layout).observe(plot);
+})();
+</script>
+</body>
+</html>
